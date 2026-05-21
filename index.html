@@ -1,0 +1,2487 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hair Salon — Signature Looks</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <style>
+      :root {
+        --gold: #cfa774;
+        --gold-light: #e8cfae;
+        --gold-dark: #a07840;
+        --brown: #78350f;
+        --cream: #fdf6ed;
+        --dark: #1a0f05;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background: var(--cream);
+        font-family: "DM Sans", sans-serif;
+        color: var(--dark);
+        overflow-x: hidden;
+      }
+
+      /* scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--cream);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--gold);
+        border-radius: 3px;
+      }
+
+      /* nav */
+      #navbar {
+        transition:
+          background 0.4s,
+          backdrop-filter 0.4s,
+          box-shadow 0.4s;
+      }
+      #navbar.scrolled {
+        background: rgba(253, 246, 237, 0.92);
+        backdrop-filter: blur(12px);
+        box-shadow: 0 2px 30px rgba(207, 167, 116, 0.15);
+      }
+
+      /* gradient text */
+      .grad-text {
+        background: linear-gradient(
+          90deg,
+          var(--gold-dark),
+          var(--gold-light),
+          var(--gold-dark)
+        );
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: shimmer 4s linear infinite;
+      }
+      @keyframes shimmer {
+        to {
+          background-position: 200% center;
+        }
+      }
+
+      /* ticker */
+      .ticker-wrap {
+        overflow: hidden;
+      }
+      .ticker {
+        display: flex;
+        width: max-content;
+        animation: ticker 18s linear infinite;
+      }
+      .ticker:hover {
+        animation-play-state: paused;
+      }
+      @keyframes ticker {
+        0% {
+          transform: translateX(0);
+        }
+        100% {
+          transform: translateX(-50%);
+        }
+      }
+
+      /* hero */
+      .hero-bg {
+        background: linear-gradient(
+          135deg,
+          #2a1505 0%,
+          #4a2510 40%,
+          #78350f 70%,
+          #a07840 100%
+        );
+      }
+      .hero-grain::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+        pointer-events: none;
+        opacity: 0.4;
+      }
+
+      /* card hover */
+      .service-card {
+        transition:
+          transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+          box-shadow 0.35s;
+        cursor: pointer;
+      }
+      .service-card:hover {
+        transform: translateY(-8px) scale(1.015);
+        box-shadow: 0 24px 60px rgba(120, 53, 15, 0.18);
+      }
+      .service-card .overlay {
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+      .service-card:hover .overlay {
+        opacity: 1;
+      }
+
+      /* accordion */
+      .faq-body {
+        max-height: 0;
+        overflow: hidden;
+        transition:
+          max-height 0.4s ease,
+          padding 0.3s;
+      }
+      .faq-body.open {
+        max-height: 300px;
+      }
+      .faq-icon {
+        transition: transform 0.3s;
+      }
+      .faq-icon.open {
+        transform: rotate(45deg);
+      }
+
+      /* modal */
+      #modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        background: rgba(26, 15, 5, 0.7);
+        backdrop-filter: blur(6px);
+        align-items: center;
+        justify-content: center;
+      }
+      #modal.active {
+        display: flex;
+      }
+      #modal-box {
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      /* toast */
+      #toast {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        transform: translateY(100px);
+        opacity: 0;
+        transition:
+          transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+          opacity 0.4s;
+        z-index: 2000;
+      }
+      #toast.show {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      /* mobile menu */
+      #mobile-menu {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.4s ease;
+      }
+      #mobile-menu.open {
+        max-height: 400px;
+      }
+
+      /* gallery hover */
+      .gallery-item {
+        overflow: hidden;
+      }
+      .gallery-item img {
+        transition: transform 0.6s ease;
+      }
+      .gallery-item:hover img {
+        transform: scale(1.08);
+      }
+
+      /* button */
+      .btn-gold {
+        background: linear-gradient(
+          90deg,
+          var(--gold-dark),
+          var(--gold),
+          var(--gold-dark)
+        );
+        background-size: 200% auto;
+        transition:
+          background-position 0.5s,
+          transform 0.2s;
+        color: var(--cream);
+      }
+      .btn-gold:hover {
+        background-position: right center;
+        transform: translateY(-2px);
+      }
+      .btn-outline {
+        border: 1.5px solid var(--gold);
+        color: var(--gold);
+        transition:
+          background 0.3s,
+          color 0.3s,
+          transform 0.2s;
+      }
+      .btn-outline:hover {
+        background: var(--gold);
+        color: var(--cream);
+        transform: translateY(-2px);
+      }
+
+      /* section line */
+      .section-line {
+        width: 60px;
+        height: 2px;
+        background: linear-gradient(90deg, var(--gold), transparent);
+      }
+
+      /* input focus */
+      input:focus,
+      select:focus,
+      textarea:focus {
+        outline: none;
+        border-color: var(--gold) !important;
+        box-shadow: 0 0 0 3px rgba(207, 167, 116, 0.15);
+      }
+
+      /* star rating */
+      .star {
+        color: var(--gold);
+      }
+
+      /* parallax blob */
+      .blob {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(80px);
+        pointer-events: none;
+      }
+
+      @media (max-width: 768px) {
+        .hero-grid {
+          grid-template-columns: 1fr !important;
+        }
+      }
+
+      /* Validation states */
+      .field-error input,
+      .field-error select,
+      .field-error textarea {
+        border-color: #ef4444 !important;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12) !important;
+      }
+      .field-error .err-msg {
+        display: block !important;
+      }
+      .err-msg {
+        display: none;
+        font-size: 11px;
+        color: #ef4444;
+        margin-top: 4px;
+      }
+
+      .field-success input,
+      .field-success select,
+      .field-success textarea {
+        border-color: #22c55e !important;
+      }
+
+      /* Shake animation */
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        20% {
+          transform: translateX(-6px);
+        }
+        40% {
+          transform: translateX(6px);
+        }
+        60% {
+          transform: translateX(-4px);
+        }
+        80% {
+          transform: translateX(4px);
+        }
+      }
+      .shake {
+        animation: shake 0.4s ease;
+      }
+
+      /* Button loading spinner */
+      .btn-loading {
+        opacity: 0.75;
+        pointer-events: none;
+        position: relative;
+      }
+      .btn-loading::after {
+        content: "";
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 14px;
+        height: 14px;
+        border: 2px solid rgba(255, 255, 255, 0.4);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: translateY(-50%) rotate(360deg);
+        }
+      }
+
+      /* Booking success screen */
+      #booking-success {
+        display: none;
+      }
+      #booking-success.active {
+        display: block;
+      }
+      #booking-form-fields.hidden {
+        display: none;
+      }
+
+      /* Char counter */
+      .char-counter {
+        font-size: 11px;
+        color: #8a6040;
+        text-align: right;
+        margin-top: 3px;
+      }
+      .char-counter.warn {
+        color: #f59e0b;
+      }
+      .char-counter.over {
+        color: #ef4444;
+      }
+
+      /* Active nav link */
+      .nav-link.active {
+        color: var(--gold-dark) !important;
+        font-weight: 600;
+      }
+
+      /* Tooltip */
+      .has-tip {
+        position: relative;
+        cursor: help;
+      }
+      .has-tip .tip {
+        display: none;
+        position: absolute;
+        bottom: calc(100% + 6px);
+        left: 50%;
+        transform: translateX(-50%);
+        background: #1a0f05;
+        color: var(--gold-light);
+        font-size: 11px;
+        padding: 5px 10px;
+        border-radius: 8px;
+        white-space: nowrap;
+        pointer-events: none;
+        z-index: 50;
+      }
+      .has-tip:hover .tip {
+        display: block;
+      }
+
+      /* Progress steps */
+      .step-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: rgba(207, 167, 116, 0.3);
+        transition: background 0.3s;
+      }
+      .step-dot.active {
+        background: var(--gold);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- NAVBAR -->
+    <nav
+      id="navbar"
+      class="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
+    >
+      <div class="max-w-7xl mx-auto px-6 lg:px-10">
+        <div class="flex items-center justify-between h-20">
+          <!-- Logo -->
+          <a href="#home" class="flex items-center gap-3">
+            <div
+              class="w-9 h-9 rounded-full flex items-center justify-center"
+              style="background: var(--gold)"
+            >
+              <i class="fa-solid fa-crown text-white text-sm"></i>
+            </div>
+            <span
+              class="text-xl font-bold grad-text"
+              style="font-family: &quot;Playfair Display&quot;, serif"
+              >Hair Salon</span
+            >
+          </a>
+          <!-- Desktop Nav -->
+          <ul
+            class="hidden md:flex items-center gap-8 text-sm font-medium"
+            style="color: var(--brown)"
+          >
+            <li>
+              <a
+                href="#home"
+                class="hover:text-amber-600 transition-colors duration-200"
+                >Home</a
+              >
+            </li>
+            <li>
+              <a
+                href="#services"
+                class="hover:text-amber-600 transition-colors duration-200"
+                >Services</a
+              >
+            </li>
+            <li>
+              <a
+                href="#gallery"
+                class="hover:text-amber-600 transition-colors duration-200"
+                >Gallery</a
+              >
+            </li>
+            <li>
+              <a
+                href="#faqs"
+                class="hover:text-amber-600 transition-colors duration-200"
+                >FAQs</a
+              >
+            </li>
+            <li>
+              <a
+                href="#policies"
+                class="hover:text-amber-600 transition-colors duration-200"
+                >Policies</a
+              >
+            </li>
+            <li>
+              <a
+                href="#contact"
+                class="hover:text-amber-600 transition-colors duration-200"
+                >Contact</a
+              >
+            </li>
+          </ul>
+          <!-- CTA + Mobile Toggle -->
+          <div class="flex items-center gap-3">
+            <button
+              onclick="openModal()"
+              class="hidden md:block btn-gold px-5 py-2.5 rounded-full text-sm font-semibold"
+            >
+              Book Now
+            </button>
+            <button
+              id="menu-toggle"
+              class="md:hidden text-amber-900 text-xl"
+              onclick="toggleMenu()"
+            >
+              <i class="fa-solid fa-bars" id="menu-icon"></i>
+            </button>
+          </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="md:hidden">
+          <ul
+            class="pb-4 space-y-3 text-sm font-medium"
+            style="color: var(--brown)"
+          >
+            <li>
+              <a
+                href="#home"
+                onclick="closeMenu()"
+                class="block py-2 border-b border-amber-100"
+                >Home</a
+              >
+            </li>
+            <li>
+              <a
+                href="#services"
+                onclick="closeMenu()"
+                class="block py-2 border-b border-amber-100"
+                >Services</a
+              >
+            </li>
+            <li>
+              <a
+                href="#gallery"
+                onclick="closeMenu()"
+                class="block py-2 border-b border-amber-100"
+                >Gallery</a
+              >
+            </li>
+            <li>
+              <a
+                href="#faqs"
+                onclick="closeMenu()"
+                class="block py-2 border-b border-amber-100"
+                >FAQs</a
+              >
+            </li>
+            <li>
+              <a
+                href="#policies"
+                onclick="closeMenu()"
+                class="block py-2 border-b border-amber-100"
+                >Policies</a
+              >
+            </li>
+            <li>
+              <a
+                href="#contact"
+                onclick="closeMenu()"
+                class="block py-2 border-b border-amber-100"
+                >Contact</a
+              >
+            </li>
+            <li>
+              <button
+                onclick="
+                  openModal();
+                  closeMenu();
+                "
+                class="btn-gold w-full px-5 py-3 rounded-full text-sm font-semibold mt-2"
+              >
+                Book Now
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <section
+      id="home"
+      class="hero-bg hero-grain relative min-h-screen flex items-center overflow-hidden"
+      style="padding-top: 80px"
+    >
+      <!-- Decorative blobs -->
+      <div
+        class="blob w-96 h-96 opacity-20"
+        style="background: var(--gold); top: -10%; right: -10%"
+      ></div>
+      <div
+        class="blob w-72 h-72 opacity-10"
+        style="background: var(--gold-light); bottom: 10%; left: -5%"
+      ></div>
+
+      <div class="max-w-7xl mx-auto px-6 lg:px-10 w-full py-20">
+        <div
+          class="grid hero-grid gap-12 items-center"
+          style="grid-template-columns: 1fr 1fr"
+        >
+          <!-- Left -->
+          <div class="space-y-7">
+            <div
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-full border text-xs font-medium tracking-widest uppercase"
+              style="
+                border-color: rgba(232, 207, 174, 0.4);
+                color: var(--gold-light);
+              "
+            >
+              <span
+                class="w-1.5 h-1.5 rounded-full animate-pulse"
+                style="background: var(--gold)"
+              ></span>
+              Premium Hair Studio
+            </div>
+            <h1
+              class="font-bold leading-tight"
+              style="
+                font-family: &quot;Playfair Display&quot;, serif;
+                color: var(--cream);
+              "
+            >
+              <span
+                class="italic"
+                style="
+                  font-size: clamp(1.2rem, 3vw, 1.6rem);
+                  color: var(--gold-light);
+                "
+                >We Create.</span
+              ><br />
+              <span style="font-size: clamp(2.8rem, 7vw, 5rem)">You Slay.</span>
+            </h1>
+            <p
+              class="text-base leading-relaxed max-w-md"
+              style="color: rgba(232, 207, 174, 0.75)"
+            >
+              Premium wig-making and hair services crafted for neat, stylish,
+              and beautiful looks — because confidence starts at the crown.
+            </p>
+            <div class="flex flex-wrap gap-4">
+              <button
+                onclick="openModal()"
+                class="btn-gold px-8 py-4 rounded-full font-semibold text-sm shadow-lg"
+              >
+                <i class="fa-regular fa-calendar-check mr-2"></i>Book A Service
+              </button>
+              <a
+                href="#contact"
+                class="btn-outline px-8 py-4 rounded-full font-semibold text-sm"
+              >
+                Contact Us
+              </a>
+            </div>
+            <!-- Stats row -->
+            <div class="flex gap-8 pt-4">
+              <div>
+                <p
+                  class="text-3xl font-bold"
+                  style="
+                    font-family: &quot;Playfair Display&quot;, serif;
+                    color: var(--gold-light);
+                  "
+                  data-counter="400"
+                >
+                  0+
+                </p>
+                <p
+                  class="text-xs mt-1 uppercase tracking-wider"
+                  style="color: rgba(232, 207, 174, 0.6)"
+                >
+                  Happy Clients
+                </p>
+              </div>
+              <div
+                class="w-px"
+                style="background: rgba(232, 207, 174, 0.2)"
+              ></div>
+              <div>
+                <p
+                  class="text-3xl font-bold"
+                  style="
+                    font-family: &quot;Playfair Display&quot;, serif;
+                    color: var(--gold-light);
+                  "
+                  data-counter="8"
+                >
+                  0+
+                </p>
+                <p
+                  class="text-xs mt-1 uppercase tracking-wider"
+                  style="color: rgba(232, 207, 174, 0.6)"
+                >
+                  Years Experience
+                </p>
+              </div>
+              <div
+                class="w-px"
+                style="background: rgba(232, 207, 174, 0.2)"
+              ></div>
+              <div>
+                <p
+                  class="text-3xl font-bold"
+                  style="
+                    font-family: &quot;Playfair Display&quot;, serif;
+                    color: var(--gold-light);
+                  "
+                  data-counter="20"
+                >
+                  0+
+                </p>
+                <p
+                  class="text-xs mt-1 uppercase tracking-wider"
+                  style="color: rgba(232, 207, 174, 0.6)"
+                >
+                  Services
+                </p>
+              </div>
+            </div>
+          </div>
+          <!-- Right: image placeholder (styled) -->
+          <div class="relative">
+            <div
+              class="relative rounded-3xl overflow-hidden shadow-2xl"
+              style="
+                aspect-ratio: 3/4;
+                background: linear-gradient(160deg, #3d1e08, #78350f);
+              "
+            >
+              <!-- Decorative frame -->
+              <div class="absolute inset-0 flex items-center justify-center">
+                <div class="text-center space-y-4">
+                  <p
+                    style="
+                      color: var(--gold-light);
+                      font-family: &quot;Playfair Display&quot;, serif;
+                    "
+                    class="italic text-lg"
+                  >
+                    Unveil Your Signature Look
+                  </p>
+                  <p style="color: rgba(232, 207, 174, 0.5)" class="text-sm">
+                    <img
+                      src="/image/ali-pazani-3w14X-Yxffk-unsplash.jpg"
+                      class="md:h-[500px]"
+                      alt=""
+                    />
+                  </p>
+                </div>
+              </div>
+              <!-- Corner accents -->
+              <div
+                class="absolute top-4 left-4 w-8 h-8 border-t-2 border-l-2 rounded-tl-lg"
+                style="border-color: var(--gold)"
+              ></div>
+              <div
+                class="absolute top-4 right-4 w-8 h-8 border-t-2 border-r-2 rounded-tr-lg"
+                style="border-color: var(--gold)"
+              ></div>
+              <div
+                class="absolute bottom-4 left-4 w-8 h-8 border-b-2 border-l-2 rounded-bl-lg"
+                style="border-color: var(--gold)"
+              ></div>
+              <div
+                class="absolute bottom-4 right-4 w-8 h-8 border-b-2 border-r-2 rounded-br-lg"
+                style="border-color: var(--gold)"
+              ></div>
+            </div>
+            <!-- Floating badge -->
+            <div
+              class="absolute -bottom-4 -left-4 bg-white rounded-2xl px-4 py-3 shadow-xl flex items-center gap-3"
+            >
+              <div class="flex -space-x-1">
+                <div
+                  class="w-7 h-7 rounded-full border-2 border-white flex items-center justify-center text-xs font-bold text-white"
+                  style="background: var(--gold)"
+                >
+                  A
+                </div>
+                <div
+                  class="w-7 h-7 rounded-full border-2 border-white flex items-center justify-center text-xs font-bold text-white"
+                  style="background: var(--brown)"
+                >
+                  B
+                </div>
+                <div
+                  class="w-7 h-7 rounded-full border-2 border-white flex items-center justify-center text-xs font-bold text-white"
+                  style="background: var(--gold-dark)"
+                >
+                  C
+                </div>
+              </div>
+              <div>
+                <div class="flex gap-0.5 mb-0.5">
+                  <i class="fa-solid fa-star text-xs star"></i>
+                  <i class="fa-solid fa-star text-xs star"></i>
+                  <i class="fa-solid fa-star text-xs star"></i>
+                  <i class="fa-solid fa-star text-xs star"></i>
+                  <i class="fa-solid fa-star text-xs star"></i>
+                </div>
+                <p class="text-xs font-medium" style="color: var(--brown)">
+                  400+ happy clients
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Scroll indicator -->
+      <a
+        href="#ticker"
+        class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-xs tracking-widest uppercase"
+        style="color: rgba(232, 207, 174, 0.5)"
+      >
+        <span>Scroll</span>
+        <i class="fa-solid fa-chevron-down animate-bounce"></i>
+      </a>
+    </section>
+
+    <!-- TICKER -->
+    <div id="ticker" class="ticker-wrap py-4" style="background: var(--brown)">
+      <div class="ticker">
+        <span
+          class="text-base font-semibold px-8"
+          style="color: var(--gold-light)"
+          >WELCOME TO HAIR SALON
+          <i class="fa-solid fa-star mx-2" style="color: var(--gold)"></i
+        ></span>
+        <span
+          class="text-base font-semibold px-8"
+          style="color: var(--gold-light)"
+          >PREMIUM WIG MAKING
+          <i class="fa-solid fa-star mx-2" style="color: var(--gold)"></i
+        ></span>
+        <span
+          class="text-base font-semibold px-8"
+          style="color: var(--gold-light)"
+          >HAIR STYLING
+          <i class="fa-solid fa-star mx-2" style="color: var(--gold)"></i
+        ></span>
+        <span
+          class="text-base font-semibold px-8"
+          style="color: var(--gold-light)"
+          >NATURAL HAIR CARE
+          <i class="fa-solid fa-star mx-2" style="color: var(--gold)"></i
+        ></span>
+        <span
+          class="text-base font-semibold px-8"
+          style="color: var(--gold-light)"
+          >BRAIDING & STYLING
+          <i class="fa-solid fa-star mx-2" style="color: var(--gold)"></i
+        ></span>
+        <!-- Duplicate for seamless loop -->
+        <span
+          class="text-base font-semibold px-8"
+          style="color: var(--gold-light)"
+          >WELCOME TO HAIR SALON
+          <i class="fa-solid fa-star mx-2" style="color: var(--gold)"></i
+        ></span>
+        <span
+          class="text-base font-semibold px-8"
+          style="color: var(--gold-light)"
+          >PREMIUM WIG MAKING
+          <i class="fa-solid fa-star mx-2" style="color: var(--gold)"></i
+        ></span>
+        <span
+          class="text-base font-semibold px-8"
+          style="color: var(--gold-light)"
+          >HAIR STYLING
+          <i class="fa-solid fa-star mx-2" style="color: var(--gold)"></i
+        ></span>
+        <span
+          class="text-base font-semibold px-8"
+          style="color: var(--gold-light)"
+          >NATURAL HAIR CARE
+          <i class="fa-solid fa-star mx-2" style="color: var(--gold)"></i
+        ></span>
+        <span
+          class="text-base font-semibold px-8"
+          style="color: var(--gold-light)"
+          >BRAIDING & STYLING
+          <i class="fa-solid fa-star mx-2" style="color: var(--gold)"></i
+        ></span>
+      </div>
+    </div>
+
+    <!-- SERVICES -->
+    <section id="services" class="py-24 px-6 lg:px-10 max-w-7xl mx-auto">
+      <div class="text-center mb-14">
+        <p
+          class="uppercase tracking-widest text-xs font-semibold mb-3"
+          style="color: var(--gold)"
+        >
+          What We Offer
+        </p>
+        <h2
+          class="text-4xl md:text-5xl font-bold"
+          style="
+            font-family: &quot;Playfair Display&quot;, serif;
+            color: var(--brown);
+          "
+        >
+          Our <span class="italic grad-text">Services</span>
+        </h2>
+        <div class="section-line mx-auto mt-4"></div>
+        <p class="mt-5 text-base max-w-lg mx-auto" style="color: #8a6040">
+          Every service is tailored to bring out your natural beauty and crown
+          you with confidence.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+        <!-- Service Card template -->
+        <div
+          class="service-card bg-white rounded-3xl overflow-hidden shadow-md border"
+          style="border-color: #f3e6d5"
+          onclick="openModal('Wig Making')"
+        >
+          <div
+            class="relative h-48 flex items-center justify-center"
+            style="background: linear-gradient(135deg, #4a2510, #78350f)"
+          >
+            <img
+              src="/image/mohamed-b-f4JovWFM2ak-unsplash (2).jpg"
+              class="h-[193px] w-[500px]"
+              alt=""
+            />
+            <div
+              class="overlay absolute inset-0 flex items-end p-4"
+              style="background: rgba(120, 53, 15, 0.6)"
+            >
+              <span class="text-white text-sm font-semibold"
+                >Click to Book →</span
+              >
+            </div>
+          </div>
+          <div class="p-6">
+            <h3
+              class="text-lg font-bold mb-2"
+              style="
+                font-family: &quot;Playfair Display&quot;, serif;
+                color: var(--brown);
+              "
+            >
+              Wig Making
+            </h3>
+            <p class="text-sm mb-4" style="color: #8a6040">
+              Custom-crafted wigs tailored to your head shape, style preference,
+              and occasion.
+            </p>
+            <div class="flex items-center justify-between">
+              <span
+                class="text-sm font-semibold px-3 py-1 rounded-full"
+                style="background: #fdf0e3; color: var(--gold-dark)"
+                >From ₦25,000</span
+              >
+              <span class="text-xs" style="color: var(--gold)">⏱ 2-4 hrs</span>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="service-card bg-white rounded-3xl overflow-hidden shadow-md border"
+          style="border-color: #f3e6d5"
+          onclick="openModal('Hair Styling')"
+        >
+          <div
+            class="relative h-48 flex items-center justify-center"
+            style="background: linear-gradient(135deg, #2a1505, #a07840)"
+          >
+            <img
+              src="/image/baylee-gramling-MMz03PyCOZg-unsplash.jpg"
+              class="h-[193px] w-[500px]"
+              alt=""
+            />
+            <div
+              class="overlay absolute inset-0 flex items-end p-4"
+              style="background: rgba(120, 53, 15, 0.6)"
+            >
+              <span class="text-white text-sm font-semibold"
+                >Click to Book →</span
+              >
+            </div>
+          </div>
+          <div class="p-6">
+            <h3
+              class="text-lg font-bold mb-2"
+              style="
+                font-family: &quot;Playfair Display&quot;, serif;
+                color: var(--brown);
+              "
+            >
+              Hair Styling
+            </h3>
+            <p class="text-sm mb-4" style="color: #8a6040">
+              From sleek blowouts to bold curls, our stylists bring your vision
+              to life beautifully.
+            </p>
+            <div class="flex items-center justify-between">
+              <span
+                class="text-sm font-semibold px-3 py-1 rounded-full"
+                style="background: #fdf0e3; color: var(--gold-dark)"
+                >From ₦8,000</span
+              >
+              <span class="text-xs" style="color: var(--gold)">⏱ 1-2 hrs</span>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="service-card bg-white rounded-3xl overflow-hidden shadow-md border"
+          style="border-color: #f3e6d5"
+          onclick="openModal('Natural Hair Care')"
+        >
+          <div
+            class="relative h-48 flex items-center justify-center"
+            style="background: linear-gradient(135deg, #3d1e08, #cfa774)"
+          >
+            <img
+              src="/image/obi-PvZDXRiEQ3g-unsplash.jpg"
+              class="h-[193px] w-[500px]"
+              alt=""
+            />
+            <div
+              class="overlay absolute inset-0 flex items-end p-4"
+              style="background: rgba(120, 53, 15, 0.6)"
+            >
+              <span class="text-white text-sm font-semibold"
+                >Click to Book →</span
+              >
+            </div>
+          </div>
+          <div class="p-6">
+            <h3
+              class="text-lg font-bold mb-2"
+              style="
+                font-family: &quot;Playfair Display&quot;, serif;
+                color: var(--brown);
+              "
+            >
+              Natural Hair Care
+            </h3>
+            <p class="text-sm mb-4" style="color: #8a6040">
+              Deep conditioning, scalp treatments, and moisture therapy for your
+              natural crown.
+            </p>
+            <div class="flex items-center justify-between">
+              <span
+                class="text-sm font-semibold px-3 py-1 rounded-full"
+                style="background: #fdf0e3; color: var(--gold-dark)"
+                >From ₦12,000</span
+              >
+              <span class="text-xs" style="color: var(--gold)">⏱ 1-3 hrs</span>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="service-card bg-white rounded-3xl overflow-hidden shadow-md border"
+          style="border-color: #f3e6d5"
+          onclick="openModal('Braiding')"
+        >
+          <div
+            class="relative h-48 flex items-center justify-center"
+            style="background: linear-gradient(135deg, #4a2510, #6b3a12)"
+          >
+            <img
+              src="/image/gift-habeshaw-ptyj_QoPRsQ-unsplash.jpg"
+              class="h-[193px] w-[500px]"
+              alt=""
+            />
+            <div
+              class="overlay absolute inset-0 flex items-end p-4"
+              style="background: rgba(120, 53, 15, 0.6)"
+            >
+              <span class="text-white text-sm font-semibold"
+                >Click to Book →</span
+              >
+            </div>
+          </div>
+          <div class="p-6">
+            <h3
+              class="text-lg font-bold mb-2"
+              style="
+                font-family: &quot;Playfair Display&quot;, serif;
+                color: var(--brown);
+              "
+            >
+              Braiding
+            </h3>
+            <p class="text-sm mb-4" style="color: #8a6040">
+              Knotless braids, box braids, cornrows — intricate styles done with
+              expert care.
+            </p>
+            <div class="flex items-center justify-between">
+              <span
+                class="text-sm font-semibold px-3 py-1 rounded-full"
+                style="background: #fdf0e3; color: var(--gold-dark)"
+                >From ₦15,000</span
+              >
+              <span class="text-xs" style="color: var(--gold)">⏱ 3-6 hrs</span>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="service-card bg-white rounded-3xl overflow-hidden shadow-md border"
+          style="border-color: #f3e6d5"
+          onclick="openModal('Hair Colouring')"
+        >
+          <div
+            class="relative h-48 flex items-center justify-center"
+            style="background: linear-gradient(135deg, #78350f, #d97706)"
+          >
+            <img
+              src="/image/maksim-chernishev-PaEFID0r2yo-unsplash.jpg"
+              class="h-[193px] w-[500px]"
+              alt=""
+            />
+            <div
+              class="overlay absolute inset-0 flex items-end p-4"
+              style="background: rgba(120, 53, 15, 0.6)"
+            >
+              <span class="text-white text-sm font-semibold"
+                >Click to Book →</span
+              >
+            </div>
+          </div>
+          <div class="p-6">
+            <h3
+              class="text-lg font-bold mb-2"
+              style="
+                font-family: &quot;Playfair Display&quot;, serif;
+                color: var(--brown);
+              "
+            >
+              Hair Colouring
+            </h3>
+            <p class="text-sm mb-4" style="color: #8a6040">
+              Balayage, highlights, full colour — vibrant results that
+              complement your complexion.
+            </p>
+            <div class="flex items-center justify-between">
+              <span
+                class="text-sm font-semibold px-3 py-1 rounded-full"
+                style="background: #fdf0e3; color: var(--gold-dark)"
+                >From ₦20,000</span
+              >
+              <span class="text-xs" style="color: var(--gold)">⏱ 2-4 hrs</span>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="service-card bg-white rounded-3xl overflow-hidden shadow-md border"
+          style="border-color: #f3e6d5"
+          onclick="openModal('Wig Restoration')"
+        >
+          <div
+            class="relative h-48 flex items-center justify-center"
+            style="background: linear-gradient(135deg, #1a0f05, #78350f)"
+          >
+            <img
+              src="/image/mostafa-meraji-z2qyry-n-PA-unsplash.jpg"
+              class="h-[193px] w-[500px]"
+              alt=""
+            />
+            <div
+              class="overlay absolute inset-0 flex items-end p-4"
+              style="background: rgba(120, 53, 15, 0.6)"
+            >
+              <span class="text-white text-sm font-semibold"
+                >Click to Book →</span
+              >
+            </div>
+          </div>
+          <div class="p-6">
+            <h3
+              class="text-lg font-bold mb-2"
+              style="
+                font-family: &quot;Playfair Display&quot;, serif;
+                color: var(--brown);
+              "
+            >
+              Wig Restoration
+            </h3>
+            <p class="text-sm mb-4" style="color: #8a6040">
+              Bring your old wig back to life with deep cleaning, conditioning,
+              and restyling.
+            </p>
+            <div class="flex items-center justify-between">
+              <span
+                class="text-sm font-semibold px-3 py-1 rounded-full"
+                style="background: #fdf0e3; color: var(--gold-dark)"
+                >From ₦10,000</span
+              >
+              <span class="text-xs" style="color: var(--gold)">⏱ 1-2 hrs</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mt-10">
+        <button
+          onclick="openModal()"
+          class="btn-gold px-10 py-4 rounded-full font-semibold text-sm shadow-lg"
+        >
+          Book Any Service
+        </button>
+      </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section
+      id="gallery"
+      style="background: linear-gradient(180deg, #fdf6ed, #f5e6cc)"
+      class="py-24 px-6 lg:px-10"
+    >
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-14">
+          <p
+            class="uppercase tracking-widest text-xs font-semibold mb-3"
+            style="color: var(--gold)"
+          >
+            Our Work
+          </p>
+          <h2
+            class="text-4xl md:text-5xl font-bold"
+            style="
+              font-family: &quot;Playfair Display&quot;, serif;
+              color: var(--brown);
+            "
+          >
+            Style <span class="italic grad-text">Gallery</span>
+          </h2>
+          <div class="section-line mx-auto mt-4"></div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div
+            class="gallery-item rounded-2xl overflow-hidden col-span-2 row-span-2 h-72 md:h-auto"
+            style="background: linear-gradient(135deg, #4a2510, #78350f)"
+          >
+            <div
+              class="w-full h-full flex items-center justify-center min-h-64"
+            >
+              <div class="text-center">
+                <img
+                  src="/image/david-cano-soriano-_HvL1j8AOW0-unsplash.jpg"
+                  class="h-[300px] w-[590px]"
+                  alt=""
+                />
+              </div>
+            </div>
+          </div>
+          <div
+            class="gallery-item rounded-2xl overflow-hidden h-36"
+            style="background: linear-gradient(135deg, #2a1505, #a07840)"
+          >
+            <div class="w-full h-full flex items-center justify-center">
+              <img
+                src="/image/baylee-gramling-MMz03PyCOZg-unsplash.jpg"
+                class="h-[300px] w-[590px]"
+                alt=""
+              />
+            </div>
+          </div>
+          <div
+            class="gallery-item rounded-2xl overflow-hidden h-36"
+            style="background: linear-gradient(135deg, #3d1e08, #cfa774)"
+          >
+            <div class="w-full h-full flex items-center justify-center">
+              <img
+                src="/image/gabriela-8CLerODobnc-unsplash.jpg"
+                class="h-[300px] w-[590px]"
+                alt=""
+              />
+            </div>
+          </div>
+          <div
+            class="gallery-item rounded-2xl overflow-hidden h-36"
+            style="background: linear-gradient(135deg, #78350f, #d97706)"
+          >
+            <div class="w-full h-full flex items-center justify-center">
+              <img
+                src="/image/jenna-oslin-MmDO1-ezCE4-unsplash.jpg"
+                class="h-[300px] w-[590px]"
+                alt=""
+              />
+            </div>
+          </div>
+          <div
+            class="gallery-item rounded-2xl overflow-hidden h-36"
+            style="background: linear-gradient(135deg, #1a0f05, #78350f)"
+          >
+            <div class="w-full h-full flex items-center justify-center">
+              <img
+                src="/image/jessie-dee-dabrowski-www-jessiedee-net-W6cwaL7PMSw-unsplash.jpg"
+                class="h-[300px] w-[590px]"
+                alt=""
+              />
+            </div>
+          </div>
+        </div>
+        <p class="text-center text-sm mt-6" style="color: #8a6040">
+          Replace placeholder backgrounds with real photos — these slots are
+          gallery-ready.
+        </p>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="py-24 px-6 lg:px-10 max-w-7xl mx-auto">
+      <div class="text-center mb-14">
+        <p
+          class="uppercase tracking-widest text-xs font-semibold mb-3"
+          style="color: var(--gold)"
+        >
+          Client Love
+        </p>
+        <h2
+          class="text-4xl md:text-5xl font-bold"
+          style="
+            font-family: &quot;Playfair Display&quot;, serif;
+            color: var(--brown);
+          "
+        >
+          What They <span class="italic grad-text">Say</span>
+        </h2>
+        <div class="section-line mx-auto mt-4"></div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+        <div
+          class="bg-white rounded-3xl p-7 shadow-md border"
+          style="border-color: #f3e6d5"
+        >
+          <div class="flex gap-1 mb-4">
+            <i class="fa-solid fa-star text-sm star"></i
+            ><i class="fa-solid fa-star text-sm star"></i
+            ><i class="fa-solid fa-star text-sm star"></i
+            ><i class="fa-solid fa-star text-sm star"></i
+            ><i class="fa-solid fa-star text-sm star"></i>
+          </div>
+          <p class="text-sm leading-relaxed mb-5" style="color: #5a3a1a">
+            "The wig they made me was absolutely stunning. It fit perfectly and
+            looked so natural — I've gotten compliments every single day since.
+            Truly premium work!"
+          </p>
+          <div class="flex items-center gap-3">
+            <div
+              class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white text-sm"
+              style="background: var(--gold)"
+            >
+              AM
+            </div>
+            <div>
+              <p class="font-semibold text-sm" style="color: var(--brown)">
+                Amara M.
+              </p>
+              <p class="text-xs" style="color: #8a6040">Lagos, NG</p>
+            </div>
+          </div>
+        </div>
+        <div
+          class="bg-white rounded-3xl p-7 shadow-md border"
+          style="border-color: #f3e6d5"
+        >
+          <div class="flex gap-1 mb-4">
+            <i class="fa-solid fa-star text-sm star"></i
+            ><i class="fa-solid fa-star text-sm star"></i
+            ><i class="fa-solid fa-star text-sm star"></i
+            ><i class="fa-solid fa-star text-sm star"></i
+            ><i class="fa-solid fa-star text-sm star"></i>
+          </div>
+          <p class="text-sm leading-relaxed mb-5" style="color: #5a3a1a">
+            "Best braiding experience I've ever had. The knotless braids lasted
+            so long and were done with such care. Will definitely be coming back
+            again and again!"
+          </p>
+          <div class="flex items-center gap-3">
+            <div
+              class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white text-sm"
+              style="background: var(--brown)"
+            >
+              TN
+            </div>
+            <div>
+              <p class="font-semibold text-sm" style="color: var(--brown)">
+                Tolu N.
+              </p>
+              <p class="text-xs" style="color: #8a6040">Abuja, NG</p>
+            </div>
+          </div>
+        </div>
+        <div
+          class="bg-white rounded-3xl p-7 shadow-md border"
+          style="border-color: #f3e6d5"
+        >
+          <div class="flex gap-1 mb-4">
+            <i class="fa-solid fa-star text-sm star"></i
+            ><i class="fa-solid fa-star text-sm star"></i
+            ><i class="fa-solid fa-star text-sm star"></i
+            ><i class="fa-solid fa-star text-sm star"></i
+            ><i class="fa-solid fa-star-half text-sm star"></i>
+          </div>
+          <p class="text-sm leading-relaxed mb-5" style="color: #5a3a1a">
+            "My natural hair has never looked or felt this healthy! The deep
+            conditioning treatment worked wonders. The team is so knowledgeable
+            and gentle. Highly recommend!"
+          </p>
+          <div class="flex items-center gap-3">
+            <div
+              class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white text-sm"
+              style="background: var(--gold-dark)"
+            >
+              FK
+            </div>
+            <div>
+              <p class="font-semibold text-sm" style="color: var(--brown)">
+                Funmi K.
+              </p>
+              <p class="text-xs" style="color: #8a6040">Port Harcourt, NG</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQS -->
+    <section id="faqs" style="background: #fdf0e3" class="py-24 px-6 lg:px-10">
+      <div class="max-w-3xl mx-auto">
+        <div class="text-center mb-14">
+          <p
+            class="uppercase tracking-widest text-xs font-semibold mb-3"
+            style="color: var(--gold)"
+          >
+            Got Questions?
+          </p>
+          <h2
+            class="text-4xl md:text-5xl font-bold"
+            style="
+              font-family: &quot;Playfair Display&quot;, serif;
+              color: var(--brown);
+            "
+          >
+            Frequently <span class="italic grad-text">Asked</span>
+          </h2>
+          <div class="section-line mx-auto mt-4"></div>
+        </div>
+        <div class="space-y-4" id="faq-list">
+          <!-- FAQ items injected by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- POLICIES -->
+    <section id="policies" class="py-24 px-6 lg:px-10 max-w-7xl mx-auto">
+      <div class="text-center mb-14">
+        <p
+          class="uppercase tracking-widest text-xs font-semibold mb-3"
+          style="color: var(--gold)"
+        >
+          Important Info
+        </p>
+        <h2
+          class="text-4xl md:text-5xl font-bold"
+          style="
+            font-family: &quot;Playfair Display&quot;, serif;
+            color: var(--brown);
+          "
+        >
+          Our <span class="italic grad-text">Policies</span>
+        </h2>
+        <div class="section-line mx-auto mt-4"></div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+        <div
+          class="bg-white rounded-3xl p-7 border"
+          style="border-color: #f3e6d5"
+        >
+          <div
+            class="w-12 h-12 rounded-2xl flex items-center justify-center mb-5"
+            style="background: #fdf0e3"
+          >
+            <i
+              class="fa-regular fa-calendar-check"
+              style="color: var(--gold); font-size: 20px"
+            ></i>
+          </div>
+          <h3
+            class="font-bold text-base mb-2"
+            style="
+              font-family: &quot;Playfair Display&quot;, serif;
+              color: var(--brown);
+            "
+          >
+            Booking Policy
+          </h3>
+          <p class="text-sm leading-relaxed" style="color: #8a6040">
+            All appointments must be booked at least 24 hours in advance. A 50%
+            deposit is required to confirm your booking.
+          </p>
+        </div>
+        <div
+          class="bg-white rounded-3xl p-7 border"
+          style="border-color: #f3e6d5"
+        >
+          <div
+            class="w-12 h-12 rounded-2xl flex items-center justify-center mb-5"
+            style="background: #fdf0e3"
+          >
+            <i
+              class="fa-regular fa-clock"
+              style="color: var(--gold); font-size: 20px"
+            ></i>
+          </div>
+          <h3
+            class="font-bold text-base mb-2"
+            style="
+              font-family: &quot;Playfair Display&quot;, serif;
+              color: var(--brown);
+            "
+          >
+            Cancellation Policy
+          </h3>
+          <p class="text-sm leading-relaxed" style="color: #8a6040">
+            Cancel at least 12 hours before your appointment for a full deposit
+            refund. Late cancellations forfeit the deposit.
+          </p>
+        </div>
+        <div
+          class="bg-white rounded-3xl p-7 border"
+          style="border-color: #f3e6d5"
+        >
+          <div
+            class="w-12 h-12 rounded-2xl flex items-center justify-center mb-5"
+            style="background: #fdf0e3"
+          >
+            <i
+              class="fa-regular fa-clock"
+              style="color: var(--gold); font-size: 20px"
+            ></i>
+          </div>
+          <h3
+            class="font-bold text-base mb-2"
+            style="
+              font-family: &quot;Playfair Display&quot;, serif;
+              color: var(--brown);
+            "
+          >
+            Late Arrival
+          </h3>
+          <p class="text-sm leading-relaxed" style="color: #8a6040">
+            Please arrive on time. Clients more than 15 minutes late may need to
+            be rescheduled to respect other bookings.
+          </p>
+        </div>
+        <div
+          class="bg-white rounded-3xl p-7 border"
+          style="border-color: #f3e6d5"
+        >
+          <div
+            class="w-12 h-12 rounded-2xl flex items-center justify-center mb-5"
+            style="background: #fdf0e3"
+          >
+            <i
+              class="fa-solid fa-money-bill-wave"
+              style="color: var(--gold); font-size: 20px"
+            ></i>
+          </div>
+          <h3
+            class="font-bold text-base mb-2"
+            style="
+              font-family: &quot;Playfair Display&quot;, serif;
+              color: var(--brown);
+            "
+          >
+            Payment
+          </h3>
+          <p class="text-sm leading-relaxed" style="color: #8a6040">
+            We accept cash and bank transfers. Full payment is due at time of
+            service completion. No credit on services.
+          </p>
+        </div>
+        <div
+          class="bg-white rounded-3xl p-7 border"
+          style="border-color: #f3e6d5"
+        >
+          <div
+            class="w-12 h-12 rounded-2xl flex items-center justify-center mb-5"
+            style="background: #fdf0e3"
+          >
+            <i
+              class="fa-solid fa-shield-halved"
+              style="color: var(--gold); font-size: 20px"
+            ></i>
+          </div>
+          <h3
+            class="font-bold text-base mb-2"
+            style="
+              font-family: &quot;Playfair Display&quot;, serif;
+              color: var(--brown);
+            "
+          >
+            Health & Safety
+          </h3>
+          <p class="text-sm leading-relaxed" style="color: #8a6040">
+            Please disclose any scalp conditions or allergies during booking. We
+            prioritise your health and use quality products only.
+          </p>
+        </div>
+        <div
+          class="bg-white rounded-3xl p-7 border"
+          style="border-color: #f3e6d5"
+        >
+          <div
+            class="w-12 h-12 rounded-2xl flex items-center justify-center mb-5"
+            style="background: #fdf0e3"
+          >
+            <i
+              class="fa-solid fa-child-reaching"
+              style="color: var(--gold); font-size: 20px"
+            ></i>
+          </div>
+          <h3
+            class="font-bold text-base mb-2"
+            style="
+              font-family: &quot;Playfair Display&quot;, serif;
+              color: var(--brown);
+            "
+          >
+            Children
+          </h3>
+          <p class="text-sm leading-relaxed" style="color: #8a6040">
+            Children under 12 must be accompanied by an adult. We offer
+            dedicated children's styling services on request.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section
+      id="contact"
+      style="background: linear-gradient(135deg, #2a1505, #78350f)"
+      class="py-24 px-6 lg:px-10 relative overflow-hidden"
+    >
+      <div
+        class="blob w-96 h-96 opacity-10"
+        style="background: var(--gold); top: -20%; right: -5%"
+      ></div>
+      <div class="max-w-5xl mx-auto relative z-10">
+        <div class="text-center mb-14">
+          <p
+            class="uppercase tracking-widest text-xs font-semibold mb-3"
+            style="color: var(--gold)"
+          >
+            Get In Touch
+          </p>
+          <h2
+            class="text-4xl md:text-5xl font-bold"
+            style="
+              font-family: &quot;Playfair Display&quot;, serif;
+              color: var(--cream);
+            "
+          >
+            Contact <span class="italic grad-text">Us</span>
+          </h2>
+          <div class="section-line mx-auto mt-4"></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
+          <!-- Info -->
+          <div class="space-y-8">
+            <div>
+              <h3
+                class="text-xl font-bold mb-4"
+                style="
+                  font-family: &quot;Playfair Display&quot;, serif;
+                  color: var(--gold-light);
+                "
+              >
+                Let's Talk Hair
+              </h3>
+              <p
+                class="text-sm leading-relaxed"
+                style="color: rgba(232, 207, 174, 0.7)"
+              >
+                Ready to transform your look? Reach out to us via any of the
+                channels below or fill in the form to book a consultation.
+              </p>
+            </div>
+            <div class="space-y-5">
+              <div class="flex items-center gap-4">
+                <div
+                  class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                  style="background: rgba(207, 167, 116, 0.2)"
+                >
+                  <i class="fa-solid fa-phone" style="color: var(--gold)"></i>
+                </div>
+                <div>
+                  <p
+                    class="text-xs mb-0.5 uppercase tracking-wider"
+                    style="color: rgba(232, 207, 174, 0.5)"
+                  >
+                    Phone / WhatsApp
+                  </p>
+                  <p
+                    class="text-sm font-semibold"
+                    style="color: var(--gold-light)"
+                  >
+                    +234 800 000 0000
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center gap-4">
+                <div
+                  class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                  style="background: rgba(207, 167, 116, 0.2)"
+                >
+                  <i
+                    class="fa-solid fa-envelope"
+                    style="color: var(--gold)"
+                  ></i>
+                </div>
+                <div>
+                  <p
+                    class="text-xs mb-0.5 uppercase tracking-wider"
+                    style="color: rgba(232, 207, 174, 0.5)"
+                  >
+                    Email
+                  </p>
+                  <p
+                    class="text-sm font-semibold"
+                    style="color: var(--gold-light)"
+                  >
+                    hello@hairsalon.com
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center gap-4">
+                <div
+                  class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                  style="background: rgba(207, 167, 116, 0.2)"
+                >
+                  <i
+                    class="fa-solid fa-location-dot"
+                    style="color: var(--gold)"
+                  ></i>
+                </div>
+                <div>
+                  <p
+                    class="text-xs mb-0.5 uppercase tracking-wider"
+                    style="color: rgba(232, 207, 174, 0.5)"
+                  >
+                    Location
+                  </p>
+                  <p
+                    class="text-sm font-semibold"
+                    style="color: var(--gold-light)"
+                  >
+                    Lagos, Nigeria
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center gap-4">
+                <div
+                  class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                  style="background: rgba(207, 167, 116, 0.2)"
+                >
+                  <i class="fa-solid fa-clock" style="color: var(--gold)"></i>
+                </div>
+                <div>
+                  <p
+                    class="text-xs mb-0.5 uppercase tracking-wider"
+                    style="color: rgba(232, 207, 174, 0.5)"
+                  >
+                    Hours
+                  </p>
+                  <p
+                    class="text-sm font-semibold"
+                    style="color: var(--gold-light)"
+                  >
+                    Mon–Sat: 8am – 7pm
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="flex gap-3 pt-2">
+              <a
+                href="#"
+                class="w-10 h-10 rounded-xl flex items-center justify-center transition-all"
+                style="background: rgba(207, 167, 116, 0.2); color: var(--gold)"
+                onmouseover="
+                  this.style.background = 'var(--gold)';
+                  this.style.color = 'white';
+                "
+                onmouseout="
+                  this.style.background = 'rgba(207,167,116,0.2)';
+                  this.style.color = 'var(--gold)';
+                "
+                ><i class="fa-brands fa-instagram"></i
+              ></a>
+              <a
+                href="#"
+                class="w-10 h-10 rounded-xl flex items-center justify-center transition-all"
+                style="background: rgba(207, 167, 116, 0.2); color: var(--gold)"
+                onmouseover="
+                  this.style.background = 'var(--gold)';
+                  this.style.color = 'white';
+                "
+                onmouseout="
+                  this.style.background = 'rgba(207,167,116,0.2)';
+                  this.style.color = 'var(--gold)';
+                "
+                ><i class="fa-brands fa-tiktok"></i
+              ></a>
+              <a
+                href="#"
+                class="w-10 h-10 rounded-xl flex items-center justify-center transition-all"
+                style="background: rgba(207, 167, 116, 0.2); color: var(--gold)"
+                onmouseover="
+                  this.style.background = 'var(--gold)';
+                  this.style.color = 'white';
+                "
+                onmouseout="
+                  this.style.background = 'rgba(207,167,116,0.2)';
+                  this.style.color = 'var(--gold)';
+                "
+                ><i class="fa-brands fa-whatsapp"></i
+              ></a>
+              <a
+                href="#"
+                class="w-10 h-10 rounded-xl flex items-center justify-center transition-all"
+                style="background: rgba(207, 167, 116, 0.2); color: var(--gold)"
+                onmouseover="
+                  this.style.background = 'var(--gold)';
+                  this.style.color = 'white';
+                "
+                onmouseout="
+                  this.style.background = 'rgba(207,167,116,0.2)';
+                  this.style.color = 'var(--gold)';
+                "
+                ><i class="fa-brands fa-facebook-f"></i
+              ></a>
+            </div>
+          </div>
+          <!-- Contact Form -->
+          <div
+            class="bg-white bg-opacity-5 backdrop-blur rounded-3xl p-8 border"
+            style="border-color: rgba(207, 167, 116, 0.25)"
+          >
+            <h3
+              class="text-lg font-bold mb-6"
+              style="
+                font-family: &quot;Playfair Display&quot;, serif;
+                color: var(--gold-light);
+              "
+            >
+              Send a Message
+            </h3>
+            <div class="space-y-4" id="contact-form">
+              <div class="grid grid-cols-2 gap-4">
+                <div id="cwrap-name">
+                  <label
+                    class="block text-xs uppercase tracking-wider mb-2"
+                    style="color: rgba(232, 207, 174, 0.6)"
+                    >Name *</label
+                  >
+                  <input
+                    id="c-name"
+                    type="text"
+                    placeholder="Your name"
+                    class="w-full px-4 py-3 rounded-xl text-sm border"
+                    style="
+                      background: rgba(255, 255, 255, 0.07);
+                      border-color: rgba(207, 167, 116, 0.25);
+                      color: var(--cream);
+                    "
+                    oninput="liveValidate('c-name', 'cwrap-name', 'name')"
+                  />
+                  <span class="err-msg" id="cerr-name" style="color: #fca5a5"
+                    >Enter your name</span
+                  >
+                </div>
+                <div id="cwrap-phone">
+                  <label
+                    class="block text-xs uppercase tracking-wider mb-2"
+                    style="color: rgba(232, 207, 174, 0.6)"
+                    >Phone</label
+                  >
+                  <input
+                    id="c-phone"
+                    type="tel"
+                    placeholder="+234..."
+                    class="w-full px-4 py-3 rounded-xl text-sm border"
+                    style="
+                      background: rgba(255, 255, 255, 0.07);
+                      border-color: rgba(207, 167, 116, 0.25);
+                      color: var(--cream);
+                    "
+                  />
+                </div>
+              </div>
+              <div id="cwrap-email">
+                <label
+                  class="block text-xs uppercase tracking-wider mb-2"
+                  style="color: rgba(232, 207, 174, 0.6)"
+                  >Email *</label
+                >
+                <input
+                  id="c-email"
+                  type="email"
+                  placeholder="you@email.com"
+                  class="w-full px-4 py-3 rounded-xl text-sm border"
+                  style="
+                    background: rgba(255, 255, 255, 0.07);
+                    border-color: rgba(207, 167, 116, 0.25);
+                    color: var(--cream);
+                  "
+                  oninput="liveValidate('c-email', 'cwrap-email', 'email')"
+                />
+                <span class="err-msg" id="cerr-email" style="color: #fca5a5"
+                  >Enter a valid email address</span
+                >
+              </div>
+              <div id="cwrap-message">
+                <label
+                  class="block text-xs uppercase tracking-wider mb-2"
+                  style="color: rgba(232, 207, 174, 0.6)"
+                  >Message *</label
+                >
+                <textarea
+                  id="c-message"
+                  rows="4"
+                  placeholder="Tell us what you need..."
+                  class="w-full px-4 py-3 rounded-xl text-sm border resize-none"
+                  style="
+                    background: rgba(255, 255, 255, 0.07);
+                    border-color: rgba(207, 167, 116, 0.25);
+                    color: var(--cream);
+                  "
+                  oninput="
+                    updateCharCount('c-message', 'cmsg-count', 500);
+                    liveValidate('c-message', 'cwrap-message', 'msg');
+                  "
+                  maxlength="500"
+                ></textarea>
+                <div class="flex justify-between items-center mt-1">
+                  <span
+                    class="err-msg"
+                    id="cerr-message"
+                    style="color: #fca5a5; display: none"
+                    >Please write a message</span
+                  >
+                  <span class="char-counter ml-auto" id="cmsg-count"
+                    >0 / 500</span
+                  >
+                </div>
+              </div>
+              <button
+                id="contact-btn"
+                onclick="sendContact()"
+                class="btn-gold w-full py-4 rounded-xl font-semibold text-sm"
+              >
+                Send Message <i class="fa-solid fa-paper-plane ml-2"></i>
+              </button>
+              <button
+                onclick="openWhatsApp()"
+                class="w-full py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all"
+                style="
+                  background: rgba(37, 211, 102, 0.15);
+                  color: #4ade80;
+                  border: 1px solid rgba(37, 211, 102, 0.3);
+                "
+                onmouseover="
+                  this.style.background = '#25d366';
+                  this.style.color = 'white';
+                "
+                onmouseout="
+                  this.style.background = 'rgba(37,211,102,0.15)';
+                  this.style.color = '#4ade80';
+                "
+              >
+                <i class="fa-brands fa-whatsapp"></i> Or message us on WhatsApp
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer style="background: #1a0f05" class="py-10 px-6 lg:px-10">
+      <div
+        class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="w-8 h-8 rounded-full flex items-center justify-center"
+            style="background: var(--gold)"
+          >
+            <i class="fa-solid fa-crown text-white text-xs"></i>
+          </div>
+          <span
+            style="
+              font-family: &quot;Playfair Display&quot;, serif;
+              color: var(--gold-light);
+            "
+            class="text-lg font-semibold"
+            >Hair Salon</span
+          >
+        </div>
+        <p class="text-xs" style="color: rgba(232, 207, 174, 0.4)">
+          © 2025 Hair Salon. Crafted with love. All rights reserved.
+        </p>
+        <div class="flex gap-4 text-xs" style="color: rgba(232, 207, 174, 0.5)">
+          <a href="#" class="hover:text-amber-300 transition-colors">Privacy</a>
+          <a href="#policies" class="hover:text-amber-300 transition-colors"
+            >Policies</a
+          >
+          <a href="#contact" class="hover:text-amber-300 transition-colors"
+            >Contact</a
+          >
+        </div>
+      </div>
+    </footer>
+
+    <!-- BOOKING MODAL -->
+    <div id="modal">
+      <div
+        id="modal-box"
+        class="bg-white rounded-3xl shadow-2xl w-full max-w-lg mx-4 p-8 relative"
+      >
+        <button
+          onclick="closeModal()"
+          class="absolute top-5 right-5 w-9 h-9 rounded-full flex items-center justify-center border text-gray-400 hover:text-gray-700 transition-colors"
+          style="border-color: #e5e7eb"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <!-- Header -->
+        <div class="mb-6">
+          <div class="flex items-center gap-3 mb-2">
+            <div
+              class="w-10 h-10 rounded-xl flex items-center justify-center"
+              style="background: var(--gold)"
+            >
+              <i class="fa-solid fa-crown text-white text-sm"></i>
+            </div>
+            <h2
+              class="text-2xl font-bold"
+              style="
+                font-family: &quot;Playfair Display&quot;, serif;
+                color: var(--brown);
+              "
+            >
+              Book a Service
+            </h2>
+          </div>
+          <p class="text-sm mb-4" style="color: #8a6040">
+            Fill in your details and we'll confirm your appointment within 24
+            hours.
+          </p>
+          <!-- Step dots -->
+          <div class="flex items-center gap-2">
+            <div class="step-dot active" id="step-dot-1"></div>
+            <div
+              class="h-px flex-1"
+              style="background: rgba(207, 167, 116, 0.25)"
+            ></div>
+            <div class="step-dot" id="step-dot-2"></div>
+            <div
+              class="h-px flex-1"
+              style="background: rgba(207, 167, 116, 0.25)"
+            ></div>
+            <div class="step-dot" id="step-dot-3"></div>
+            <span class="text-xs ml-2" style="color: #8a6040" id="step-label"
+              >Step 1 of 3</span
+            >
+          </div>
+        </div>
+
+        <!-- FORM FIELDS -->
+        <div id="booking-form-fields" class="space-y-4">
+          <!-- Step 1: Personal Info -->
+          <div id="step-1">
+            <p
+              class="text-xs uppercase tracking-widest font-semibold mb-4"
+              style="color: var(--gold)"
+            >
+              Your Details
+            </p>
+            <div class="grid grid-cols-2 gap-4">
+              <div id="wrap-fname">
+                <label
+                  class="block text-xs uppercase tracking-wider mb-1.5 font-semibold"
+                  style="color: var(--brown)"
+                  >First Name *</label
+                >
+                <input
+                  id="b-fname"
+                  type="text"
+                  placeholder="Ada"
+                  class="w-full px-4 py-3 rounded-xl text-sm border"
+                  style="border-color: #e5d5c0"
+                  oninput="liveValidate('b-fname', 'wrap-fname', 'name')"
+                />
+                <span class="err-msg" id="err-fname"
+                  >Please enter your first name</span
+                >
+              </div>
+              <div id="wrap-lname">
+                <label
+                  class="block text-xs uppercase tracking-wider mb-1.5 font-semibold"
+                  style="color: var(--brown)"
+                  >Last Name *</label
+                >
+                <input
+                  id="b-lname"
+                  type="text"
+                  placeholder="Okafor"
+                  class="w-full px-4 py-3 rounded-xl text-sm border"
+                  style="border-color: #e5d5c0"
+                  oninput="liveValidate('b-lname', 'wrap-lname', 'name')"
+                />
+                <span class="err-msg" id="err-lname"
+                  >Please enter your last name</span
+                >
+              </div>
+            </div>
+            <div id="wrap-phone" class="mt-4">
+              <label
+                class="block text-xs uppercase tracking-wider mb-1.5 font-semibold"
+                style="color: var(--brown)"
+                >Phone / WhatsApp *</label
+              >
+              <div class="relative">
+                <span
+                  class="absolute left-4 top-1/2 -translate-y-1/2 text-sm"
+                  style="color: #8a6040"
+                  >🇳🇬</span
+                >
+                <input
+                  id="b-phone"
+                  type="tel"
+                  placeholder="+234 800 000 0000"
+                  class="w-full pl-10 pr-4 py-3 rounded-xl text-sm border"
+                  style="border-color: #e5d5c0"
+                  oninput="liveValidate('b-phone', 'wrap-phone', 'phone')"
+                />
+              </div>
+              <span class="err-msg" id="err-phone"
+                >Enter a valid phone number (at least 10 digits)</span
+              >
+            </div>
+            <button
+              onclick="goStep(2)"
+              class="btn-gold w-full py-4 rounded-xl font-semibold text-sm mt-6"
+            >
+              Continue <i class="fa-solid fa-arrow-right ml-2"></i>
+            </button>
+          </div>
+
+          <!-- Step 2: Service & Date -->
+          <div id="step-2" style="display: none">
+            <p
+              class="text-xs uppercase tracking-widest font-semibold mb-4"
+              style="color: var(--gold)"
+            >
+              Service & Date
+            </p>
+            <div id="wrap-service">
+              <label
+                class="block text-xs uppercase tracking-wider mb-1.5 font-semibold"
+                style="color: var(--brown)"
+                >Service *</label
+              >
+              <select
+                id="b-service"
+                class="w-full px-4 py-3 rounded-xl text-sm border"
+                style="border-color: #e5d5c0; color: #5a3a1a"
+                onchange="liveValidate('b-service', 'wrap-service', 'select')"
+              >
+                <option value="">Select a service...</option>
+                <option value="Wig Making">Wig Making — From ₦25,000</option>
+                <option value="Hair Styling">Hair Styling — From ₦8,000</option>
+                <option value="Natural Hair Care">
+                  Natural Hair Care — From ₦12,000
+                </option>
+                <option value="Braiding">Braiding — From ₦15,000</option>
+                <option value="Hair Colouring">
+                  Hair Colouring — From ₦20,000
+                </option>
+                <option value="Wig Restoration">
+                  Wig Restoration — From ₦10,000
+                </option>
+              </select>
+              <span class="err-msg" id="err-service"
+                >Please select a service</span
+              >
+            </div>
+            <div id="wrap-date" class="mt-4">
+              <label
+                class="block text-xs uppercase tracking-wider mb-1.5 font-semibold has-tip"
+                style="color: var(--brown)"
+              >
+                Preferred Date *
+                <i
+                  class="fa-solid fa-circle-info text-xs ml-1"
+                  style="color: var(--gold)"
+                ></i>
+                <span class="tip"
+                  >We're open Mon–Sat. Sundays are unavailable.</span
+                >
+              </label>
+              <input
+                id="b-date"
+                type="date"
+                class="w-full px-4 py-3 rounded-xl text-sm border"
+                style="border-color: #e5d5c0; color: #5a3a1a"
+                onchange="liveValidate('b-date', 'wrap-date', 'date')"
+              />
+              <span class="err-msg" id="err-date"
+                >Please pick a valid date (Mon–Sat, not in the past)</span
+              >
+            </div>
+            <div id="wrap-time" class="mt-4">
+              <label
+                class="block text-xs uppercase tracking-wider mb-1.5 font-semibold"
+                style="color: var(--brown)"
+                >Preferred Time *</label
+              >
+              <select
+                id="b-time"
+                class="w-full px-4 py-3 rounded-xl text-sm border"
+                style="border-color: #e5d5c0; color: #5a3a1a"
+                onchange="liveValidate('b-time', 'wrap-time', 'select')"
+              >
+                <option value="">Choose a time slot...</option>
+                <option>8:00 AM</option>
+                <option>9:00 AM</option>
+                <option>10:00 AM</option>
+                <option>11:00 AM</option>
+                <option>12:00 PM</option>
+                <option>1:00 PM</option>
+                <option>2:00 PM</option>
+                <option>3:00 PM</option>
+                <option>4:00 PM</option>
+                <option>5:00 PM</option>
+              </select>
+              <span class="err-msg" id="err-time"
+                >Please select a time slot</span
+              >
+            </div>
+            <div class="flex gap-3 mt-6">
+              <button
+                onclick="goStep(1)"
+                class="btn-outline flex-1 py-4 rounded-xl font-semibold text-sm"
+              >
+                <i class="fa-solid fa-arrow-left mr-2"></i> Back
+              </button>
+              <button
+                onclick="goStep(3)"
+                class="btn-gold flex-1 py-4 rounded-xl font-semibold text-sm"
+              >
+                Continue <i class="fa-solid fa-arrow-right ml-2"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 3: Notes + Confirm -->
+          <div id="step-3" style="display: none">
+            <p
+              class="text-xs uppercase tracking-widest font-semibold mb-4"
+              style="color: var(--gold)"
+            >
+              Final Details
+            </p>
+            <!-- Summary card -->
+            <div
+              id="booking-summary"
+              class="rounded-2xl p-4 mb-4 text-sm space-y-2"
+              style="background: #fdf0e3; border: 1px solid #f3e6d5"
+            >
+              <p class="font-semibold mb-3" style="color: var(--brown)">
+                📋 Booking Summary
+              </p>
+              <div class="flex justify-between">
+                <span style="color: #8a6040">Name</span
+                ><span
+                  id="sum-name"
+                  class="font-medium"
+                  style="color: var(--brown)"
+                  >—</span
+                >
+              </div>
+              <div class="flex justify-between">
+                <span style="color: #8a6040">Phone</span
+                ><span
+                  id="sum-phone"
+                  class="font-medium"
+                  style="color: var(--brown)"
+                  >—</span
+                >
+              </div>
+              <div class="flex justify-between">
+                <span style="color: #8a6040">Service</span
+                ><span
+                  id="sum-service"
+                  class="font-medium"
+                  style="color: var(--brown)"
+                  >—</span
+                >
+              </div>
+              <div class="flex justify-between">
+                <span style="color: #8a6040">Date & Time</span
+                ><span
+                  id="sum-date"
+                  class="font-medium"
+                  style="color: var(--brown)"
+                  >—</span
+                >
+              </div>
+            </div>
+            <div>
+              <label
+                class="block text-xs uppercase tracking-wider mb-1.5 font-semibold"
+                style="color: var(--brown)"
+                >Special Requests (Optional)</label
+              >
+              <textarea
+                id="b-notes"
+                rows="3"
+                placeholder="Any hair concerns, allergies, reference photos link..."
+                class="w-full px-4 py-3 rounded-xl text-sm border resize-none"
+                style="border-color: #e5d5c0"
+                oninput="updateCharCount('b-notes', 'notes-count', 200)"
+                maxlength="200"
+              ></textarea>
+              <div class="char-counter" id="notes-count">0 / 200</div>
+            </div>
+            <div class="flex gap-3 mt-6">
+              <button
+                onclick="goStep(2)"
+                class="btn-outline flex-1 py-4 rounded-xl font-semibold text-sm"
+              >
+                <i class="fa-solid fa-arrow-left mr-2"></i> Back
+              </button>
+              <button
+                id="confirm-btn"
+                onclick="submitBooking()"
+                class="btn-gold flex-1 py-4 rounded-xl font-semibold text-sm"
+              >
+                Confirm Booking
+                <i class="fa-regular fa-calendar-check ml-2"></i>
+              </button>
+            </div>
+            <p class="text-center text-xs mt-3" style="color: #8a6040">
+              A 50% deposit is required. We'll send payment details via
+              WhatsApp.
+            </p>
+          </div>
+        </div>
+
+        <!-- SUCCESS SCREEN -->
+        <div id="booking-success">
+          <div class="text-center py-6">
+            <div
+              class="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-5"
+              style="
+                background: linear-gradient(
+                  135deg,
+                  var(--gold-dark),
+                  var(--gold)
+                );
+              "
+            >
+              <i class="fa-solid fa-check text-white text-3xl"></i>
+            </div>
+            <h3
+              class="text-2xl font-bold mb-2"
+              style="
+                font-family: &quot;Playfair Display&quot;, serif;
+                color: var(--brown);
+              "
+            >
+              You're Booked! 🎉
+            </h3>
+            <p
+              class="text-sm mb-2"
+              style="color: #8a6040"
+              id="success-name-msg"
+            >
+              We'll reach out to you shortly.
+            </p>
+            <p class="text-sm mb-6" style="color: #8a6040">
+              Check your WhatsApp for deposit payment details.
+            </p>
+            <div
+              class="rounded-2xl p-4 mb-6 text-sm space-y-2 text-left"
+              style="background: #fdf0e3; border: 1px solid #f3e6d5"
+            >
+              <div class="flex justify-between">
+                <span style="color: #8a6040">Service</span
+                ><span
+                  id="s-service"
+                  class="font-semibold"
+                  style="color: var(--brown)"
+                  >—</span
+                >
+              </div>
+              <div class="flex justify-between">
+                <span style="color: #8a6040">Date & Time</span
+                ><span
+                  id="s-date"
+                  class="font-semibold"
+                  style="color: var(--brown)"
+                  >—</span
+                >
+              </div>
+              <div class="flex justify-between">
+                <span style="color: #8a6040">Ref #</span
+                ><span
+                  id="s-ref"
+                  class="font-semibold"
+                  style="color: var(--gold-dark)"
+                  >—</span
+                >
+              </div>
+            </div>
+            <div class="flex gap-3">
+              <button
+                onclick="shareWhatsApp()"
+                class="flex-1 py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2"
+                style="background: #25d366; color: white"
+              >
+                <i class="fa-brands fa-whatsapp"></i> Chat on WhatsApp
+              </button>
+              <button
+                onclick="closeModal()"
+                class="btn-outline flex-1 py-3 rounded-xl font-semibold text-sm"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div
+      id="toast"
+      class="rounded-2xl px-6 py-4 shadow-2xl flex items-center gap-4"
+      style="background: #1a0f05; border: 1px solid rgba(207, 167, 116, 0.4)"
+    >
+      <div
+        class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
+        style="background: rgba(207, 167, 116, 0.2)"
+      >
+        <i
+          id="toast-icon"
+          class="fa-solid fa-check"
+          style="color: var(--gold)"
+        ></i>
+      </div>
+      <p
+        id="toast-msg"
+        class="text-sm font-medium"
+        style="color: var(--gold-light)"
+      >
+        Done!
+      </p>
+    </div>
+
+    <!-- BACK TO TOP -->
+    <button
+      id="back-top"
+      onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+      class="fixed bottom-6 left-6 w-11 h-11 rounded-full shadow-lg hidden items-center justify-center transition-all"
+      style="background: var(--gold); color: white; z-index: 900"
+    >
+      <i class="fa-solid fa-chevron-up text-sm"></i>
+    </button>
+    <script src="/main.js"></script>
+  </body>
+</html>
